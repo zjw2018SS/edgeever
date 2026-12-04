@@ -160,12 +160,95 @@ test("shows a stable local preview while a pasted image is uploading", async ({ 
     await expect(placeholder).toBeVisible();
 
     releaseUpload();
+    await expect(editor.locator("img[data-upload-preview]")).toHaveCount(0);
     const finalImage = editor.locator(".edgeever-image-node img");
     await expect(finalImage).toBeVisible();
     await expect(placeholder).toHaveCount(0);
     expect((await finalImage.boundingBox())?.height ?? 0).toBeGreaterThan(1);
+    await expect.poll(() => finalImage.evaluate((node: HTMLImageElement) => node.naturalWidth)).toBeGreaterThan(0);
+
+    await finalImage.dblclick();
+    const lightboxImage = page.locator(".yarl__container img").first();
+    await expect(lightboxImage).toBeVisible();
+    await expect.poll(() => lightboxImage.evaluate((node: HTMLImageElement) => node.naturalWidth)).toBeGreaterThan(0);
+    await page.keyboard.press("Escape");
+
+    await expect.poll(async () => {
+      const response = await page.request.get(`/api/v1/memos/${memo.id}`);
+      return JSON.stringify((await response.json()).memo.contentJson);
+    }).toContain("/api/v1/resources/");
+    await page.reload();
+    await expect(page.locator(".ProseMirror[contenteditable='true']")).toBeEditable();
+    await page.getByRole("button", { name: "全部笔记", exact: true }).click();
+    await page.getByPlaceholder("搜索笔记").fill(title);
+    await page.locator(`[data-memo-id="${memo.id}"]`).locator("button").first().click();
+    const reloadedImage = page.locator(".ProseMirror .edgeever-image-node img").first();
+    await expect(reloadedImage).toBeVisible();
+    await expect.poll(() => reloadedImage.evaluate((node: HTMLImageElement) => node.naturalWidth)).toBeGreaterThan(0);
   } finally {
     releaseUpload();
+    await deleteMemo(page, memo.id);
+  }
+});
+
+test("keeps typing and consecutive uploads usable, including when final images load slowly", async ({ page }) => {
+  const memo = await createMemo(page, `Consecutive image uploads ${Date.now()}`);
+  let releaseUploads = () => {};
+  let releaseImages = () => {};
+  const uploads = new Promise<void>((resolve) => { releaseUploads = resolve; });
+  const images = new Promise<void>((resolve) => { releaseImages = resolve; });
+  try {
+    await page.route("**/api/v1/memos/*/resources", async (route) => {
+      await uploads;
+      await route.continue();
+    });
+    await page.route("**/api/v1/resources/*/blob", async (route) => {
+      await images;
+      await route.continue();
+    });
+    await page.goto("/");
+    await page.getByRole("button", { name: "全部笔记", exact: true }).click();
+    await page.locator(`[data-memo-id="${memo.id}"]`).locator("button").first().click();
+    const editor = page.locator(".ProseMirror[contenteditable='true']");
+    await expect(editor).toBeEditable();
+    await editor.click();
+    await dispatchPngFilePaste(editor);
+    const pending = editor.locator(".edgeever-image-upload-placeholder");
+    await expect(pending).toHaveCount(1);
+    const editorBox = (await editor.boundingBox())!;
+    const pendingBox = (await pending.boundingBox())!;
+    // Reproduce the lost native selection after clicking below the block widget
+    // in an otherwise empty paragraph, then type through real keyboard input.
+    await editor.click({ position: { x: 20, y: pendingBox.y + pendingBox.height - editorBox.y + 20 } });
+    await page.keyboard.type("Typing during upload");
+    await expect(editor).toContainText("Typing during upload");
+    await dispatchPngFilePaste(editor);
+    await expect(pending).toHaveCount(2);
+    await page.keyboard.type(" still works");
+    releaseUploads();
+    const preview = editor.locator("img[data-upload-preview]");
+    await expect(pending).toHaveCount(0);
+    await expect(preview).toHaveCount(2);
+    // The previous preload timeout was four seconds. Neither local preview may
+    // disappear while the actual mounted images are still waiting for bytes.
+    await page.waitForTimeout(4_500);
+    for (const image of await preview.all()) {
+      await expect(image).toBeVisible();
+      expect(await image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0);
+    }
+    await expect(editor).toContainText("Typing during upload");
+    await expect(editor).toContainText(" still works");
+    releaseImages();
+    await expect(preview).toHaveCount(0);
+    const finalImages = editor.locator(".edgeever-image-node img");
+    await expect(finalImages).toHaveCount(2);
+    for (const image of await finalImages.all()) {
+      await expect(image).toBeVisible();
+      expect(await image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0);
+    }
+  } finally {
+    releaseUploads();
+    releaseImages();
     await deleteMemo(page, memo.id);
   }
 });

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { DEFAULT_MEMO_TITLE, parseDiagramDocument, type MemoDetail, type Notebook, type TiptapDoc } from "@edgeever/shared";
+import { DEFAULT_MEMO_TITLE, parseDiagramDocument, type MemoDetail, type Notebook, type TiptapDoc } from "@edgeever/shared/mobile-native";
 import {
   NOTE_IMAGE_THEMES,
   NOTE_IMAGE_THEME_OPTIONS,
@@ -37,6 +37,7 @@ import {
   parseMobileResourceTargetJson,
   saveMobileResourceAs,
   type MobileResourceTarget,
+  type MobileResourceTransferHooks,
 } from "../lib/mobile-attachments";
 import { localizeUntitledMemoTitle, useMobileLocale, getMobileCatalog, formatMobileCopy, type MobileLocale } from "../lib/mobile-locale";
 import {
@@ -49,7 +50,7 @@ import { useMobileNoteImagePreferences } from "../hooks/useMobileNoteImagePrefer
 import { useMobileRichEditor, type MobileMemoUpdateMutation } from "../hooks/useMobileRichEditor";
 import type { MobileMemoDraft } from "../lib/mobile-drafts";
 import { createMobileDataScope } from "../lib/local-mirror";
-import { useMobileTheme } from "../lib/mobile-theme";
+import { resolveMobileThemeStyles, useMobileTheme } from "../lib/mobile-theme";
 import { useSession } from "../lib/session";
 import { beginEditorStartup } from "../lib/startup-performance";
 import type { MobileSyncQueueItem } from "../lib/sync-queue";
@@ -494,6 +495,8 @@ export const MemoDetailModal = ({
 }) => {
   const { client, session } = useSession();
   const { resolvedTheme } = useMobileTheme();
+  const imageShareStyles = useMemo(() => resolveMobileThemeStyles(baseImageShareStyles, resolvedTheme), [resolvedTheme]);
+  const detailLayoutStyles = useMemo(() => resolveMobileThemeStyles(baseDetailLayoutStyles, resolvedTheme), [resolvedTheme]);
   const { resolvedLocale } = useMobileLocale();
   const safeAreaInsets = useSafeAreaInsets();
   const [actionsOpen, setActionsOpen] = useState(false);
@@ -604,17 +607,9 @@ export const MemoDetailModal = ({
     updateMutation,
   });
 
-  const downloadResource = useCallback(async (target: MobileResourceTarget) => {
+  const downloadResource = useCallback(async (target: MobileResourceTarget, hooks?: MobileResourceTransferHooks) => {
     if (!client) throw new Error(getMobileCatalog(resolvedLocale).mobile.common.resourceUnavailable);
-    try {
-      await openMobileResource(client, target, { baseUrl, token: session?.token });
-    } catch (error) {
-      Alert.alert(
-        getMobileCatalog(resolvedLocale).mobile.memoDetail.openResourceFailed,
-        error instanceof Error ? error.message : getMobileCatalog(resolvedLocale).mobile.common.tryAgainLater
-      );
-      throw error;
-    }
+    await openMobileResource(client, target, { baseUrl, token: session?.token }, hooks);
   }, [baseUrl, client, resolvedLocale, session?.token]);
   const handleViewerNotebookSelect = useCallback((nextNotebookId: string) => {
     setViewerNotebookPickerOpen(false);
@@ -644,9 +639,9 @@ export const MemoDetailModal = ({
     }
   };
 
-  const saveResourceAs = useCallback(async (target: MobileResourceTarget) => {
+  const saveResourceAs = useCallback(async (target: MobileResourceTarget, hooks?: MobileResourceTransferHooks) => {
     if (!client) throw new Error(getMobileCatalog(resolvedLocale).mobile.common.resourceUnavailable);
-    const result = await saveMobileResourceAs(client, target, { baseUrl, token: session?.token });
+    const result = await saveMobileResourceAs(client, target, { baseUrl, token: session?.token }, hooks);
     if (result.kind === "saf") {
       Alert.alert(
         getMobileCatalog(resolvedLocale).mobile.common.downloaded,
@@ -1675,7 +1670,7 @@ export const MemoDetailModal = ({
                     ? getMobileCatalog(resolvedLocale).fontLoad.templateLoading
                     : getMobileCatalog(resolvedLocale).fontLoad.templateFallback}</Text>
                   {!isExportingImage ? <Pressable accessibilityRole="button" onPress={() => imageFontRecoveryRef.current?.retry()} style={imageShareStyles.previewSecondaryButton}>
-                    <Text>{getMobileCatalog(resolvedLocale).fontLoad.retry}</Text>
+                    <Text style={imageShareStyles.previewSecondaryButtonText}>{getMobileCatalog(resolvedLocale).fontLoad.retry}</Text>
                   </Pressable> : null}
                 </View>
               ) : null}
@@ -1773,7 +1768,7 @@ export const MemoDetailModal = ({
                         <View style={{ height: 2, width: 32, backgroundColor: NOTE_IMAGE_THEMES[item.id].textColor, marginBottom: 4 }} />
                         <View style={{ height: 6, borderLeftWidth: 2, borderLeftColor: NOTE_IMAGE_THEMES[item.id].quoteBorder, backgroundColor: NOTE_IMAGE_THEMES[item.id].quoteBg }} />
                       </View>
-                      <Text numberOfLines={1} style={[imageShareStyles.themeLabel, { color: item.id === "book" || item.id === "black-sun" ? "#f8fafc" : "#1f2937" }, isSelected && imageShareStyles.themeLabelActive]}>
+                      <Text numberOfLines={1} style={[imageShareStyles.themeLabel, { color: item.id === "black-sun" ? "#f8fafc" : "#1f2937" }, isSelected && imageShareStyles.themeLabelActive]}>
                         {label}
                       </Text>
                     </Pressable>
@@ -2069,7 +2064,7 @@ export const MemoDetailModal = ({
   );
 };
 
-const imageShareStyles = StyleSheet.create({
+const baseImageShareStyles = StyleSheet.create({
   sheetContainer: {
     height: "85%",
     paddingBottom: 16,
@@ -2264,7 +2259,7 @@ const imageShareStyles = StyleSheet.create({
   previewWarning: {
     backgroundColor: "#fffbeb",
     borderRadius: 8,
-    color: "#a16207",
+    color: "#92400e",
     fontSize: 13,
     lineHeight: 20,
     marginTop: 12,
@@ -2337,7 +2332,7 @@ const imageShareStyles = StyleSheet.create({
   },
 });
 
-const detailLayoutStyles = StyleSheet.create({
+const baseDetailLayoutStyles = StyleSheet.create({
   metadataCancel: {
     backgroundColor: "#f1f5f9",
   },

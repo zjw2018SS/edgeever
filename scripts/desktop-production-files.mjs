@@ -9,7 +9,8 @@ export const assertDesktopProductionFiles = (files) => {
     || /\/(?:test|tests|__tests__|__mocks__)\//.test(file)
     || /\.map$/.test(file)
     || /\.d\.(?:ts|cts|mts)$/.test(file)
-    || /\/node_modules\/zod\/src\//.test(file),
+    || /\/node_modules\/zod\/src\//.test(file)
+    || /\/node_modules\/npm\/(?:docs|man)\//.test(file),
   );
   assert.deepEqual(unwanted, [], "Desktop archive contains test or development files");
   for (const required of [
@@ -22,6 +23,7 @@ export const assertDesktopProductionFiles = (files) => {
     "/node_modules/node-gyp/gyp/gyp_main.py",
     "/node_modules/@agentclientprotocol/sdk/dist/acp.js",
     "/node_modules/@agentclientprotocol/sdk/schema/schema.json",
+    "/node_modules/@edgeever/image-host/src/imgbed-client.mjs",
     "/node_modules/zod/index.js",
     "/node_modules/zod/index.cjs",
     "/node_modules/electron-updater/out/main.js",

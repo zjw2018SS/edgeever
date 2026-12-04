@@ -9,6 +9,7 @@ import {
 } from "@/lib/note-print";
 import type { MermaidThemeName } from "@/components/ThemeProvider";
 import { getMessageTargetOrigin } from "@/lib/app-page-path";
+import { notePrintMessageOrigin } from "@/lib/note-print-window";
 import { withEnvironmentTitlePrefix } from "@/lib/environment-title";
 import { notePrintAppearanceCss } from "@/lib/note-print-appearance";
 import { installEditorBodyFontFaces } from "@/lib/editor-body-font-faces";
@@ -16,10 +17,9 @@ import { downloadNotePrintPdf } from "@/lib/note-print-pdf";
 import katexStyles from "katex/dist/katex.min.css?inline";
 import githubHighlightStyles from "highlight.js/styles/github.css?inline";
 import printStyles from "@/styles/note-print.css?inline";
-import "@fontsource-variable/noto-sans-sc/wght.css";
 import "@/styles/note-print-screen.css";
 
-const PRINT_FONT_FAMILY = '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans SC Variable", sans-serif';
+const PRINT_FONT_FAMILY = '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "EdgeEver Offline Sans", sans-serif';
 let printTitle = "EdgeEver";
 let printPreparingLabel = "";
 let printReadyLabel = "";
@@ -85,9 +85,11 @@ const waitForImages = async (root: HTMLElement) => {
 
 const waitForPrintFonts = async (text: string, fontId: NotePrintPayload["appearance"]["fontId"]) => {
   installEditorBodyFontFaces();
+  const { loadBodyFont, loadOfflineFonts } = await import("@edgeever/shared/font-loader");
   if (fontId) {
-    const { loadBodyFont } = await import("@edgeever/shared/font-loader");
     await loadBodyFont(fontId, text);
+  } else {
+    await loadOfflineFonts(text);
   }
   await document.fonts.ready;
 };
@@ -179,7 +181,7 @@ printButton?.addEventListener("click", () => {
 
 window.addEventListener("message", (event: MessageEvent<NotePrintPayload>) => {
   if (
-    event.origin !== window.location.origin ||
+    event.origin !== notePrintMessageOrigin(window.location.origin) ||
     event.source !== window.opener ||
     event.data?.type !== NOTE_PRINT_MESSAGE ||
     event.data.token !== token
@@ -198,7 +200,7 @@ window.addEventListener("message", (event: MessageEvent<NotePrintPayload>) => {
 if (window.opener && token) {
   window.opener.postMessage(
     { type: NOTE_PRINT_READY_MESSAGE, token },
-    getMessageTargetOrigin(window.location.origin)
+    getMessageTargetOrigin(notePrintMessageOrigin(window.location.origin))
   );
 } else {
   setText(status, "EdgeEver");

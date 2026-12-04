@@ -49,9 +49,9 @@ export const siteLocaleLabels: Record<SiteLocale, string> = {
 };
 
 export const siteTaglines = {
-  "zh-CN": "AI 原生知识库与印象笔记 / Obsidian 替代方案，支持多端瞬时同步与原生 MCP。Cloudflare 免费托管或 Docker 自托管",
+  "zh-CN": "AI 原生笔记应用与印象笔记 / Obsidian 替代方案，支持多端瞬时同步与原生 MCP。Cloudflare 免费托管或 Docker 自托管",
   "zh-TW": zhTwSiteTagline,
-  "en-US": "AI-native knowledge base & Evernote/Obsidian alternative with instant sync & native MCP. Free on Cloudflare or self-hosted via Docker.",
+  "en-US": "AI-native note-taking app & Evernote/Obsidian alternative with instant sync & native MCP. Free on Cloudflare or self-hosted via Docker.",
   es: esSiteTagline,
   de: deSiteTagline,
   fr: frSiteTagline,
@@ -175,8 +175,8 @@ export const siteCopy = {
   "zh-CN": {
     layout: {
       defaultDescription:
-        "EdgeEver 是开源、原生支持 AI 的自托管笔记与知识库工作区。保留经典三栏高效体验，支持 ACP 本机 Agent 深度协同、AI 伴侣侧边栏、可视化图表笔记与多端同步，覆盖 macOS、Windows、Linux、iOS、Android 与浏览器剪藏，支持在 Cloudflare 免费额度内运行或使用 Docker 一键自托管。",
-      defaultTitle: `EdgeEver - ${siteTaglines["zh-CN"]}`,
+        "EdgeEver 是 AI 原生开源笔记软件，可作为印象笔记或 Obsidian 的替代方案。支持原生 MCP、桌面端 ACP、多端瞬时同步和网页剪藏，可在 Cloudflare 免费额度内运行或用 Docker 自托管。",
+      defaultTitle: "EdgeEver｜AI 原生开源笔记软件",
       imageAlt: "EdgeEver 笔记应用截图",
       ogLocale: "zh_CN",
     },
@@ -210,8 +210,8 @@ export const siteCopy = {
       openSource: "开源",
     },
     hero: {
-      slogan: siteTaglines["zh-CN"],
-      popHighlight: "经典三栏现代化知识库 · 原生 AI 协同 · 全平台客户端覆盖",
+      slogan: "开源的印象笔记 / Obsidian 替代方案，保留经典三栏，支持多端瞬时同步。可在 Cloudflare 免费额度内部署，或用 Docker 自托管。",
+      popHighlight: "AI 原生 · MCP / ACP",
       demo: "在线演示",
       agentInstall: "一键 AI 部署",
       getApps: "获取客户端：",
@@ -227,7 +227,7 @@ export const siteCopy = {
       eyebrow: "WHY EDGEEVER",
       heading: "重新定义自托管知识工作区",
       subheading: "告别商业笔记的臃肿广告、设备限制与昂贵订阅。每一个设计细节，都旨在打造流畅、开放、隐私可控且原生支持 AI 的第二大脑。",
-      showcaseCta: "查看 19 个真机案例演示与最佳实践",
+      showcaseCta: "查看 20 个真机案例演示与最佳实践",
       card1: {
         badge: "经典重现",
         title: "经典三栏与专注模式，熟悉更轻快",
@@ -444,7 +444,7 @@ export const siteCopy = {
           cta: "查看迁移指南",
         },
         {
-          title: "19 个真机场景与实操指南",
+          title: "20 个真机场景与实操指南",
           summary: "浏览三栏写作、微信与全渠道剪藏、AI 导图/信息图/多维表格、本机 ACP 协同及海报排版实机演示。",
           href: "/guides/best-practices",
           cta: "查看实机案例",
@@ -461,8 +461,8 @@ export const siteCopy = {
   "en-US": {
     layout: {
       defaultDescription:
-        "EdgeEver is an open-source, AI-native knowledge base and modern notes workspace. Enjoy a classic three-pane productivity workflow (Tree View · Note List · Editor) across macOS, Windows, Linux, iOS, Android, and Web Clipper, with native ACP local agent synergy, companion sidebar, and visual diagram notes, running within Cloudflare's free tier or on Docker.",
-      defaultTitle: `EdgeEver - ${siteTaglines["en-US"]}`,
+        "EdgeEver is an AI-native, open-source alternative to Evernote and Obsidian, with built-in MCP, desktop ACP, instant sync, and a web clipper. Deploy on Cloudflare’s free tier or self-host with Docker.",
+      defaultTitle: "EdgeEver | AI-native open-source notes app",
       imageAlt: "EdgeEver notes app screenshot",
       ogLocale: "en_US",
     },
@@ -496,8 +496,8 @@ export const siteCopy = {
       openSource: "Open Source",
     },
     hero: {
-      slogan: siteTaglines["en-US"],
-      popHighlight: "Classic Three-Pane AI Workspace · Native AI Synergy · Multi-Platform Apps",
+      slogan: "An open-source alternative to Evernote and Obsidian with classic three-pane notebooks and instant sync. Deploy on Cloudflare’s free tier or self-host with Docker.",
+      popHighlight: "AI-native · MCP / ACP",
       demo: "Live demo",
       agentInstall: "Deploy with AI",
       getApps: "Get Apps:",
@@ -513,7 +513,7 @@ export const siteCopy = {
       eyebrow: "WHY EDGEEVER",
       heading: "Rebuilt for Self-Hosted Knowledge & AI Workflows",
       subheading: "Say goodbye to ads, device caps, and expensive subscriptions. Every detail is crafted for a fast, open, and private second brain.",
-      showcaseCta: "Explore 19 real-world workflows & screenshots",
+      showcaseCta: "Explore 20 real-world workflows & screenshots",
       card1: {
         badge: "Classic UI",
         title: "Classic Three-Pane Layout, Faster & Lighter",
@@ -730,7 +730,7 @@ export const siteCopy = {
           cta: "Read migration guide",
         },
         {
-          title: "19 Real-World Workflows",
+          title: "20 Real-World Workflows",
           summary: "Visual walkthrough of three-pane editing, omnichannel clipping, AI diagrams & databases, local ACP agents, and poster design.",
           href: "/guides/best-practices",
           cta: "View showcase",

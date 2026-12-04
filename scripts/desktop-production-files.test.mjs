@@ -24,6 +24,8 @@ describe("desktop production archive", () => {
       "node_modules/npm/node_modules/example/dist/tests/helper.js",
       "node_modules/zod/index.d.cts", "node_modules/example/index.d.mts",
       "node_modules/example/index.js.map", "node_modules/zod/src/index.ts",
+      "node_modules/npm/docs/output/commands/npm-install.html",
+      "node_modules/npm/man/man1/npm-install.1",
     ]) {
       const filter = file.startsWith("node_modules/") ? dependencyFilter : applicationFilter;
       expect(filter(join(appDir, file), { isDirectory: () => false })).toBe(false);
@@ -38,9 +40,9 @@ describe("desktop production archive", () => {
       "node_modules/@agentclientprotocol/sdk/dist/acp.js",
       "node_modules/@agentclientprotocol/sdk/schema/schema.json",
       "node_modules/@agentclientprotocol/sdk/LICENSE-APACHE",
+      "node_modules/@edgeever/image-host/src/imgbed-client.mjs",
       "node_modules/zod/index.js", "node_modules/zod/index.cjs",
       "node_modules/electron-updater/out/main.js",
-      "node_modules/npm/docs/output/commands/npm-install.html",
     ]) {
       const filter = file.startsWith("node_modules/") ? dependencyFilter : applicationFilter;
       expect(filter(join(appDir, file), { isDirectory: () => false })).toBe(true);
